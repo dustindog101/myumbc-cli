@@ -30,11 +30,12 @@ Built with a sub-150ms HTTP-first fastpath, automated SSO authentication with ma
 ## Installation
 
 ```bash
-# Clone or navigate to the repository
-cd "/Users/king/Desktop/school files/tools/myumbc-cli"
+# Clone the repository
+git clone https://github.com/dustindog101/myumbc-cli.git
+cd myumbc-cli
 
-# Install requirements
-pip install -r requirements.txt
+# Run the global installer
+./install.sh
 
 # (Optional) Install Playwright Chromium if using automated SSO browser fallback
 playwright install chromium
@@ -46,25 +47,25 @@ playwright install chromium
 
 ```bash
 # Check session status / whoami
-./main.py status
+myumbc status
 
 # View student profile overview
-./main.py profile
+myumbc profile
 
 # View degree progress
-./main.py degree
+myumbc degree
 
 # View billing balance & due now
-./main.py billing
+myumbc billing
 
 # Search campus directory
-./main.py search "Ryan"
+myumbc search "Ryan"
 
 # View upcoming campus events
-./main.py events
+myumbc events
 
 # Export complete student record as JSON
-./main.py all --json
+myumbc all --json
 ```
 
 ---

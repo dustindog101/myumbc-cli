@@ -1,0 +1,13 @@
+{
+  "auto_login": {
+    "username": "",
+    "password": ""
+  },
+  "telegram": {
+    "enabled": false,
+    "bot_token": "",
+    "admin_chat_id": null
+  },
+  "default_view": "profile",
+  "timeout_seconds": 10
+}

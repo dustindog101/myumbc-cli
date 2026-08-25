@@ -1,0 +1,29 @@
+# Session and credentials (NEVER commit credentials or cookies)
+.session/
+config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Output and temporary dumps
+output/
+*.log
+*.png
+*.jpg
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

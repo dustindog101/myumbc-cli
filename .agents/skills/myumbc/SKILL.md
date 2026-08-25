@@ -1,19 +1,17 @@
 ---
 name: myumbc
-description: Query and automate myUMBC (my.umbc.edu). Use when the user asks to check myUMBC, view student profile, check degree progress, view cumulative GPA, inspect billing/tuition balances (Due Now / Total Balance), audit Financial Aid and SAP status, view course registration status, check holds and parking citations, search the campus directory for people (faculty/staff/students), check campus events, or run SSO login with SMS 2FA.
+description: Query and automate myUMBC (my.umbc.edu). Use when the user asks to check myUMBC, view student profile, check degree progress, view cumulative GPA, inspect billing/tuition balances, audit Financial Aid and SAP status, view course registration, check holds and parking citations, search campus directory for people, view campus events, or authenticate via SSO.
 ---
 
 # myUMBC CLI
 
-A production CLI for **myUMBC** (`https://my.umbc.edu`).
+Operational guide for the `myumbc` CLI tool.
 
-All read commands execute via direct HTTP in `<150ms` using cached session cookies with zero browser overhead. When authentication expires, automated SSO runs via Playwright with real-time macOS Messages SMS 2FA code extraction.
-
-Always prefer running commands with `--json` when ingesting data for structured reasoning or tool piping.
+Always append `--json` when consuming command output for reasoning or tool piping.
 
 ## Installation
 
-If `myumbc` is not found in `$PATH`:
+If `myumbc` is not in `$PATH`:
 
 ```bash
 git clone https://github.com/dustindog101/myumbc-cli.git
@@ -36,17 +34,15 @@ Run `myumbc <command>` from any directory:
 | `myumbc notifs` | Alerts: Urgent holds (parking citations, past due accounts, FAFSA) and campus posts |
 | `myumbc search "<query>"` | Directory: Search people (names, titles, departments, emails, phones, offices) |
 | `myumbc events` | Campus: Upcoming events, workshops, fairs, meeting times, locations |
-| `myumbc all --json` | Aggregate: Concurrently fetch and dump all 8 portal tabs in parallel (<3.5s) |
-| `myumbc status` | Session: Instant (<120ms) probe verifying session health & user identity |
+| `myumbc all --json` | Aggregate: Concurrently fetch and dump all portal sections |
+| `myumbc status` | Session: Verify session health & user identity |
 | `myumbc login` | Auth: Automated SSO login with macOS SMS 2FA code interception |
 | `myumbc login --manual` | Auth: Visible browser window for manual login |
 | `myumbc logout` | Auth: Clear session cookies |
 
-Every command accepts `--json` to output clean, parseable JSON instead of formatted terminal text.
-
 ## Recipes
 
-### 1. Daily Briefing & Identity Check
+### 1. Student Dashboard & Identity
 ```bash
 myumbc status
 myumbc profile --json
@@ -58,31 +54,30 @@ Extract `student`, `advising`, `degree`, `billing`, and `alerts`.
 myumbc billing --json
 myumbc notifs --json
 ```
-If `due_now` > $0 or `alerts` contains financial/parking holds, alert the user with the direct payment portal URL (`https://my.umbc.edu/go/payments-and-billing`).
+If `due_now` > $0 or `alerts` contains financial/parking holds, provide the direct payment portal URL (`https://my.umbc.edu/go/payments-and-billing`).
 
 ### 3. Degree & Academic Audit
 ```bash
 myumbc degree --json
 myumbc finaid --json
 ```
-Check degree completion %, requirement breakdown, and SAP compliance standards (GPA and progress pace).
+Check degree completion %, requirement breakdown, and SAP compliance standards.
 
-### 4. Look Up Faculty / Staff / Students
+### 4. Campus Directory Lookup
 ```bash
 myumbc search "<Name>" --json
 ```
-Returns list of matching people with verified `@umbc.edu` email, office phone, and building/room.
+Returns matching people with verified email, office phone, and building/room.
 
 ### 5. Automated Session Refresh
 When `myumbc status` indicates expired session:
 ```bash
 myumbc login
 ```
-Automatically submits credentials from `config.json` and reads the 6-digit Duo passcode directly from macOS Messages (`~/Library/Messages/chat.db`).
+Automatically submits credentials from `config.json` and reads the 6-digit Duo passcode from macOS Messages.
 
 ## Rules
 
-1. **Production Binary**: Always invoke `myumbc <command>`, never Python scripts directly.
-2. **HTTP-First**: Never spawn a browser for read commands. Use direct HTTP requests (<150ms).
-3. **JSON Flag**: Append `--json` whenever the output is being consumed by an agent or piped.
-4. **Skill Maintenance**: Any change to `myumbc` commands, options, or parser schemas **must update this `SKILL.md` and `docs/CLI_REFERENCE.md` in the same commit**.
+1. **Invoke Binary**: Always run `myumbc <command>`, never internal scripts directly.
+2. **Structured Output**: Append `--json` whenever reading data for agent reasoning.
+3. **Maintenance**: Every change to `myumbc` commands, options, or parser schemas **must update this `SKILL.md` and `docs/CLI_REFERENCE.md` in the same commit**.

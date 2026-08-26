@@ -49,10 +49,13 @@ def parse_degree(html: str) -> Dict[str, Any]:
         data["breakdown"][b_match.group(1).capitalize()] = b_match.group(2)
 
     # Links (Degree Audit, What-If, Degree Planner)
+    seen_links = set()
     for a in soup.find_all("a", href=True):
         href = a["href"]
         t = a.get_text(" ", strip=True)
         if any(k in t.lower() for k in ["degree audit", "what-if", "degree planner", "transcript", "catalog"]):
-            data["links"].append({"title": t, "url": href})
+            if (t, href) not in seen_links:
+                seen_links.add((t, href))
+                data["links"].append({"title": t, "url": href})
 
     return data

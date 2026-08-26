@@ -231,7 +231,7 @@ def main():
         return
 
     if cmd in ("status", "whoami", "check-session"):
-        check_session(quiet=args.quiet)
+        check_session(quiet=args.quiet, as_json=args.json)
         return
 
     if cmd == "login":

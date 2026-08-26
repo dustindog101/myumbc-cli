@@ -46,10 +46,13 @@ def parse_financial_aid(html: str) -> Dict[str, Any]:
         data["counselor"] = coun_m.group(1)
 
     # Links
+    seen_links = set()
     for a in soup.find_all("a", href=True):
         t = a.get_text(" ", strip=True)
         h = a["href"]
         if any(k in t.lower() for k in ["awards", "to dos", "types of aid", "calendar", "cost calculator", "sap status"]):
-            data["links"].append({"title": t, "url": h})
+            if (t, h) not in seen_links:
+                seen_links.add((t, h))
+                data["links"].append({"title": t, "url": h})
 
     return data

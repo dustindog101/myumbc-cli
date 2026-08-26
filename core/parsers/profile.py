@@ -137,16 +137,16 @@ def parse_profile_overview(html: str) -> Dict[str, Any]:
                 data["registration"]["credits"] = term_m.group(3)
 
             # Course list
-            for c_match in re.finditer(r"([A-Z]{3,4}\s+\d{3}[A-Z]?)\s+([A-Za-z]+)\s+(\d+\.\d+\s*cr)", body_text):
+            for c_match in re.finditer(r"([A-Z]{2,4}\s+\d{3}[A-Z]?)\s+([A-Za-z]+)\s+(\d+\.\d+\s*cr)", body_text):
                 data["registration"]["courses"].append({
-                    "course": c_match.group(1),
-                    "type": c_match.group(2),
-                    "credits": c_match.group(3),
+                    "course": c_match.group(1).strip(),
+                    "type": c_match.group(2).strip(),
+                    "credits": c_match.group(3).strip(),
                 })
 
         # Grades
         elif "grades" in header_title:
-            gpa_m = re.search(r"Cumulative GPA\s+([\d\.]+)", body_text)
+            gpa_m = re.search(r"Cumulative GPA\s*([\d\.]+)", body_text)
             if gpa_m:
                 data["grades"]["cumulative_gpa"] = gpa_m.group(1)
             last_m = re.search(r"Last Semester\s*\((.*?)\)\s*([\d\.]+)", body_text)
@@ -160,7 +160,7 @@ def parse_profile_overview(html: str) -> Dict[str, Any]:
             seen_bb = set()
             for item in bb_items:
                 t = " ".join(item.get_text(" ", strip=True).split())
-                m = re.match(r"([A-Z]{3,4}\s+\d{3}[A-Z]?)\s+(High|Good|Low|No activity)", t, re.I)
+                m = re.match(r"([A-Z]{2,4}\s+\d{3}[A-Z]?)\s+(High|Good|Low|No activity)", t, re.I)
                 if m:
                     c_code = m.group(1).strip()
                     if c_code not in seen_bb:

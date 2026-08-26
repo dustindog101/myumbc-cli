@@ -268,19 +268,35 @@ def quick_check_session_http(timeout: float = 3.5) -> tuple[bool, dict | None]:
     return False, None
 
 
-def check_session(quiet: bool = False) -> bool:
+def check_session(quiet: bool = False, as_json: bool = False) -> bool:
     """Check session status and print info."""
     valid, info = quick_check_session_http()
+    meta_file = SESSION_DIR / "session_metadata.json"
+    login_time = "Unknown"
+    if meta_file.exists():
+        try:
+            meta = json.loads(meta_file.read_text())
+            login_time = meta.get("login_time_human", "Unknown")
+        except Exception:
+            pass
+
+    if as_json:
+        if valid and info:
+            print(json.dumps({
+                "active": True,
+                "name": info.get("name"),
+                "campus_id": info.get("campus_id"),
+                "logged_in": login_time,
+            }, indent=2))
+        else:
+            print(json.dumps({
+                "active": False,
+                "error": "Session expired or not found",
+            }, indent=2))
+        return valid
+
     if valid and info:
         if not quiet:
-            meta_file = SESSION_DIR / "session_metadata.json"
-            login_time = "Unknown"
-            if meta_file.exists():
-                try:
-                    meta = json.loads(meta_file.read_text())
-                    login_time = meta.get("login_time_human", "Unknown")
-                except Exception:
-                    pass
             print("✅ Session is ACTIVE (Verified in <120ms)")
             print(f"   👤 User: {info.get('name')}")
             if info.get("campus_id"):

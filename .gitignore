@@ -1,6 +1,7 @@
 # Session and credentials (NEVER commit credentials or cookies)
 .session/
 config.json
+.worktrees/
 
 # Python
 __pycache__/

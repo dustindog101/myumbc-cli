@@ -18,7 +18,8 @@ Built with a sub-150ms HTTP-first fastpath, automated SSO authentication with ma
   - `myumbc grades`: Cumulative GPA and transcript accessors.
   - `myumbc billing`: Due Now balance, Total Balance, residency classification, SBS payment links.
   - `myumbc finaid`: Satisfactory Academic Progress (SAP) audit standards, To-Do list, counselor info.
-  - `myumbc registration`: Enrollment status and schedule builder shortcuts.
+  - `myumbc registration`: Registration and Schedule Builder shortcuts.
+  - `myumbc classes <query>`: Public class search with meeting times, seats, and waitlists.
   - `myumbc notifs`: Urgent holds, parking fines, FAFSA alerts, and campus group feeds.
   - `myumbc search <query>`: UMBC Campus Directory search for students, faculty, and staff.
   - `myumbc events`: Upcoming campus events, workshops, fairs, and meeting times.
@@ -61,6 +62,9 @@ myumbc billing
 # Search campus directory
 myumbc search "Ryan"
 
+# See open Spring 2027 Information Systems sections (no student login needed)
+myumbc classes IS --term "Spring 2027" --open
+
 # View upcoming campus events
 myumbc events
 
@@ -80,7 +84,8 @@ myumbc all --json
 | `myumbc grades` | Display cumulative GPA and transcript links |
 | `myumbc billing` | Display Due Now, Total Balance, & SBS links |
 | `myumbc finaid` | Display Financial Aid & SAP status standards |
-| `myumbc registration` | Display enrollment status & schedule builder |
+| `myumbc registration` | Display registration and Schedule Builder shortcuts |
+| `myumbc classes <query>` | Search public sections by subject, course code, or keyword |
 | `myumbc notifs` / `myumbc alerts` | Display urgent alerts & announcements (`-n LIMIT`) |
 | `myumbc search <query>` | Search campus directory for people |
 | `myumbc events` | List upcoming campus events & workshops (`-n LIMIT`) |

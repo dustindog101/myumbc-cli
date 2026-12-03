@@ -252,7 +252,7 @@ def print_registration(data: Dict[str, Any], as_json: bool = False):
         return print_json(data)
 
     _banner("Registration & Class Enrollment")
-    _kv("Enrollment Status", f"{GREEN}{BOLD}{data.get('status')}{RESET}")
+    _kv("Enrollment Eligibility", data.get("status") or "Unknown")
 
     if data.get("links"):
         print(f"\n  {BOLD}Registration Shortcuts:{RESET}")
@@ -264,6 +264,38 @@ def print_registration(data: Dict[str, Any], as_json: bool = False):
                 seen_links.add((title, url))
                 print(f"    🔗 {title:<30} {DIM}{url}{RESET}")
     print()
+
+
+def print_classes(data: Dict[str, Any], as_json: bool = False):
+    if as_json:
+        return print_json(data)
+
+    sections = data["sections"]
+    print(f"{data['term']['name']} · {len(sections)} section(s)")
+    for section in sections:
+        title = f"{section['subject']} {section['catalog_nbr']} · {section['descr']}"
+        if section.get("topic"):
+            title += f" · {section['topic']}"
+        print(f"\n{title}")
+        availability = (
+            f"{section['enrl_stat_descr']} · {section['enrollment_available']} reported seats"
+            f" · waitlist {section['wait_tot']}/{section['wait_cap']}"
+        )
+        if section.get("reserve_caps"):
+            availability += " · reserved seats"
+        if section.get("combined_section") in (True, "Y"):
+            availability += " · combined section"
+        print(f"  #{section['class_nbr']} · section {section['class_section']} "
+              f"({section['component']}) · {availability}")
+        instructors = ", ".join(person["name"] for person in section["instructors"] if person["name"])
+        location = " · ".join(filter(None, [section["campus_descr"], section["instruction_mode_descr"]]))
+        print(f"  {location} · {instructors or 'Instructor TBA'}")
+        for meeting in section["meetings"]:
+            times = [meeting[field][:5].replace(".", ":") for field in ("start_time", "end_time")]
+            time_range = "–".join(times) if all(times) else ""
+            line = " · ".join(filter(None, [meeting["days"], time_range, meeting["facility_descr"]]))
+            if line:
+                print(f"  {line}")
 
 
 def print_notifications(data: Dict[str, Any], as_json: bool = False, limit: int = 10):

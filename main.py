@@ -16,6 +16,7 @@ from core.client import MyUMBCClient
 from core.output import (
     print_about,
     print_billing,
+    print_classes,
     print_degree,
     print_events,
     print_financial_aid,
@@ -38,6 +39,7 @@ from core.parsers import (
     parse_profile_overview,
     parse_registration,
 )
+from core.schedule import PUBLIC_SCHEDULE, ScheduleClient
 from core.session import (
     check_session,
     login_auto,
@@ -191,7 +193,18 @@ def main():
     subparsers.add_parser("finaid", parents=[common_parser], help="Show Financial Aid & SAP status audit")
 
     # registration
-    subparsers.add_parser("registration", parents=[common_parser], help="Show enrollment status & schedule builder")
+    subparsers.add_parser("registration", parents=[common_parser], help="Show registration links & schedule builder")
+
+    classes_p = subparsers.add_parser(
+        "classes", parents=[common_parser], help="Search UMBC's public Schedule of Classes"
+    )
+    criteria = classes_p.add_mutually_exclusive_group(required=True)
+    criteria.add_argument("query", nargs="?", help="Subject, course code, or keyword")
+    criteria.add_argument("--class-number", type=int, help="PeopleSoft class number")
+    criteria.add_argument("--terms", action="store_true", help="List published terms")
+    classes_p.add_argument("--term", help='Term name or code (e.g. "Spring 2027" or 2272)')
+    classes_p.add_argument("--career", choices=["UGRD", "GRAD", "CNED", "all"], default="all")
+    classes_p.add_argument("--open", action="store_true", help="Only sections UMBC marks Open")
 
     # notifs / alerts
     notif_p = subparsers.add_parser("notifs", aliases=["alerts"], parents=[common_parser], help="Show urgent alerts & announcements")
@@ -224,6 +237,32 @@ def main():
 
     # Default command is 'profile' if no command specified
     cmd = args.command or "profile"
+
+    if cmd == "classes":
+        if args.query is not None and not args.query.strip():
+            classes_p.error("enter a subject, course code, or keyword")
+        if args.class_number is not None and args.class_number < 1:
+            classes_p.error("--class-number must be positive")
+        try:
+            schedule = ScheduleClient()
+            if args.terms:
+                if args.json:
+                    print_json({"default_term": schedule.default_term, "terms": schedule.terms})
+                else:
+                    for term in schedule.terms:
+                        marker = " (default)" if term["code"] == schedule.default_term else ""
+                        print(f"{term['code']}  {term['name']}{marker}")
+            else:
+                term = schedule.resolve_term(args.term)
+                sections = schedule.search(
+                    (args.query or "").strip(), term, "" if args.career == "all" else args.career,
+                    args.open, args.class_number,
+                )
+                print_classes({"term": term, "source": PUBLIC_SCHEDULE, "sections": sections}, args.json)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"Class search failed: {error}", file=sys.stderr)
+            sys.exit(1)
+        return
 
     # Commands that do not require an active session upfront
     if cmd == "logout":

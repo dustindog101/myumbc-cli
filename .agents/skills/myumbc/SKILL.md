@@ -1,6 +1,6 @@
 ---
 name: myumbc
-description: Query and automate myUMBC (my.umbc.edu). Use when the user asks to check myUMBC, view student profile, check degree progress, view cumulative GPA, inspect billing/tuition balances, audit Financial Aid and SAP status, view course registration, check holds and parking citations, search campus directory for people, view campus events, or authenticate via SSO.
+description: Query and automate myUMBC (my.umbc.edu). Use when the user asks to check myUMBC, view student profile, check degree progress, view cumulative GPA, inspect billing/tuition balances, audit Financial Aid and SAP status, view course registration, search the public schedule for sections and open seats, check holds and parking citations, search campus directory for people, view campus events, or authenticate via SSO.
 ---
 
 # myUMBC CLI
@@ -30,7 +30,8 @@ Run `myumbc <command>` from any directory:
 | `myumbc grades` | Academics: Cumulative GPA, transcript links |
 | `myumbc billing` | Financials: Due Now balance, Total Balance, residency classification, payment link |
 | `myumbc finaid` | Financials: SAP status audit table (GPA & Progress %), To-Do list, counselor |
-| `myumbc registration` | Registration: Enrollment eligibility, schedule builder link |
+| `myumbc registration` | Registration: Registration and Schedule Builder shortcuts. Eligibility is unknown. |
+| `myumbc classes <query>` | Public schedule: sections, instructors, meeting times, seats, and waitlists |
 | `myumbc notifs` | Alerts: Urgent holds (parking citations, past due accounts, FAFSA) and campus posts |
 | `myumbc search "<query>"` | Directory: Search people (names, titles, departments, emails, phones, offices) |
 | `myumbc events` | Campus: Upcoming events, workshops, fairs, meeting times, locations |
@@ -75,6 +76,16 @@ When `myumbc status` indicates expired session:
 myumbc login
 ```
 Automatically submits credentials from `config.json` and reads the 6-digit Duo passcode from macOS Messages.
+
+### 6. Public Schedule of Classes
+```bash
+myumbc classes --terms --json
+myumbc classes IS --term "Spring 2027" --open --json
+myumbc classes "IS 410" --term 2272 --json
+myumbc classes "database" --career UGRD --open --json
+myumbc classes --class-number 2142 --term 2272 --json
+```
+Use the published section status (`enrl_stat_descr`) and reported seat count (`enrollment_available`) together. Counts can include reserved or shared seats. The public schedule works without a student session and does not establish individual enrollment eligibility.
 
 ## Rules
 

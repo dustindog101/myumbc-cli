@@ -1,20 +1,17 @@
 """
 Parser for myUMBC Registration & Course Schedules (/profile/registration)
-Extracts registration tools, schedule links, enrollment appointments, and active terms.
+Extracts registration tools and schedule links.
 """
 
-import re
-from typing import Any, Dict, List
+from typing import Any, Dict
 from bs4 import BeautifulSoup
 
 
 def parse_registration(html: str) -> Dict[str, Any]:
     soup = BeautifulSoup(html, "html.parser")
-    main = soup.find("main") or soup.find("div", id="content") or soup.find("body")
-    text = " ".join(main.get_text(" ", strip=True).split()) if main else ""
 
     data: Dict[str, Any] = {
-        "status": "Eligible",
+        "status": None,
         "links": [],
     }
 

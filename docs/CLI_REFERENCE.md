@@ -56,11 +56,24 @@ myumbc finaid --json
 ```
 
 ### `myumbc registration`
-Displays registration status and schedule builder shortcuts.
+Displays registration and Schedule Builder shortcuts. Enrollment eligibility is unknown because this page only supplies links.
 ```bash
 myumbc registration
 myumbc registration --json
 ```
+
+### `myumbc classes`
+Search UMBC’s public Schedule of Classes by subject, course code, keyword, or class number. No student session is required.
+
+```bash
+myumbc classes --terms
+myumbc classes IS --term "Spring 2027" --open
+myumbc classes "IS 410" --term 2272
+myumbc classes "database" --career UGRD --open --json
+myumbc classes --class-number 2142 --term 2272
+```
+
+The term defaults to the one UMBC selects in its public schedule. `--career` accepts `UGRD`, `GRAD`, `CNED`, or `all` (default). `--open` selects sections UMBC marks Open. The result includes instructors, times, locations, instruction mode, seat counts, and waitlist counts. Reserved seats, combined sections, and registration restrictions can affect individual eligibility. JSON returns a `term` object, the `source` URL, and `sections` with UMBC’s published fields. An empty match returns an empty array.
 
 ### `myumbc notifs` / `myumbc alerts`
 Displays urgent holds, parking citations, and campus feed posts.

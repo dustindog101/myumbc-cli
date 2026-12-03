@@ -62,6 +62,20 @@ myumbc registration
 myumbc registration --json
 ```
 
+### `myumbc schedule`
+Read your PeopleSoft schedule by term. Each section shows whether you are enrolled or waitlisted, along with the instructor, class format, meeting times, and room. Waitlisted sections include your position when available. JSON includes meeting date ranges and excludes student identity fields.
+
+```bash
+myumbc schedule
+myumbc schedule --terms
+myumbc schedule --term "Spring 2027" --json
+myumbc schedule --term 2272
+```
+
+With no term, the command picks the most recently started term in your schedule history. If all your terms are in the future, it picks the earliest one. You can request any term listed in `myumbc classes --terms`, including terms with an empty personal schedule.
+
+The command uses saved myUMBC sign-in state first and can reuse valid UMBC single sign-on state from a sibling `blackboard-scraper` checkout. If UMBC requires interactive sign-in, run `myumbc login --manual --schedule` and retry.
+
 ### `myumbc classes`
 Search UMBC’s public Schedule of Classes by subject, course code, keyword, or class number. No student session is required.
 
@@ -73,7 +87,7 @@ myumbc classes "database" --career UGRD --open --json
 myumbc classes --class-number 2142 --term 2272
 ```
 
-The term defaults to the one UMBC selects in its public schedule. `--career` accepts `UGRD`, `GRAD`, `CNED`, or `all` (default). `--open` selects sections UMBC marks Open. The result includes instructors, times, locations, instruction mode, seat counts, and waitlist counts. Reserved seats, combined sections, and registration restrictions can affect individual eligibility. JSON returns a `term` object, the `source` URL, and `sections` with UMBC’s published fields. An empty match returns an empty array.
+The term defaults to the one UMBC selects in its public schedule. `--career` accepts `UGRD`, `GRAD`, `CNED`, or `all` (default). `--open` selects sections UMBC marks Open. The terminal groups sections by course and shows seats filled and class capacity. The result includes instructors, times, locations, instruction mode, seat counts, and waitlist counts. Reserved seats, combined sections, and registration restrictions can affect individual eligibility. JSON returns a `term` object, the `source` URL, and `sections` with UMBC’s published fields. An empty match returns an empty array.
 
 ### `myumbc notifs` / `myumbc alerts`
 Displays urgent holds, parking citations, and campus feed posts.
@@ -115,6 +129,7 @@ Performs SSO authentication.
 ```bash
 myumbc login          # Automated SSO with SMS 2FA
 myumbc login --manual # Visible Chromium browser window
+myumbc login --manual --schedule # Sign in directly to PeopleSoft
 myumbc login --force  # Invalidate existing cookies and force fresh authentication
 ```
 

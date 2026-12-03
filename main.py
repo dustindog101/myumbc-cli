@@ -40,6 +40,7 @@ from core.parsers import (
     parse_registration,
 )
 from core.schedule import PUBLIC_SCHEDULE, ScheduleClient
+from core.student_schedule import ScheduleLoginRequired, StudentScheduleClient
 from core.session import (
     check_session,
     login_auto,
@@ -206,6 +207,13 @@ def main():
     classes_p.add_argument("--career", choices=["UGRD", "GRAD", "CNED", "all"], default="all")
     classes_p.add_argument("--open", action="store_true", help="Only sections UMBC marks Open")
 
+    schedule_p = subparsers.add_parser(
+        "schedule", parents=[common_parser], help="Show your enrolled and waitlisted sections"
+    )
+    term_options = schedule_p.add_mutually_exclusive_group()
+    term_options.add_argument("--term", help='Term name or code (e.g. "Spring 2027" or 2272)')
+    term_options.add_argument("--terms", action="store_true", help="List terms in your schedule history")
+
     # notifs / alerts
     notif_p = subparsers.add_parser("notifs", aliases=["alerts"], parents=[common_parser], help="Show urgent alerts & announcements")
     notif_p.add_argument("-n", "--limit", type=int, default=15, help="Max posts to show")
@@ -228,6 +236,7 @@ def main():
     login_p = subparsers.add_parser("login", parents=[common_parser], help="Authenticate with myUMBC")
     login_p.add_argument("--auto", action="store_true", default=True, help="Automated SSO login (default)")
     login_p.add_argument("--manual", action="store_true", help="Open visible browser window")
+    login_p.add_argument("--schedule", action="store_true", help="Sign in to PeopleSoft with --manual")
     login_p.add_argument("--force", action="store_true", help="Force fresh re-login")
 
     # logout
@@ -264,6 +273,26 @@ def main():
             sys.exit(1)
         return
 
+    if cmd == "schedule":
+        try:
+            student = StudentScheduleClient()
+            if args.terms:
+                terms = [{"code": term["strm"], "name": term["descr"]} for term in student.terms]
+                if args.json:
+                    print_json({"terms": terms})
+                else:
+                    for term in terms:
+                        print(f"{term['code']}  {term['name']}")
+            else:
+                print_classes(student.schedule(args.term), args.json, personal=True)
+        except ScheduleLoginRequired:
+            print("Sign in with 'myumbc login --manual --schedule', then retry 'myumbc schedule'.", file=sys.stderr)
+            sys.exit(1)
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+            print(f"Could not read your schedule: {error}", file=sys.stderr)
+            sys.exit(1)
+        return
+
     # Commands that do not require an active session upfront
     if cmd == "logout":
         logout()
@@ -274,8 +303,11 @@ def main():
         return
 
     if cmd == "login":
+        if args.schedule and not args.manual:
+            login_p.error("--schedule requires --manual")
         if args.manual:
-            login_manual(force=args.force)
+            if login_manual(force=args.force, schedule=args.schedule) is False:
+                sys.exit(1)
         else:
             login_auto(headless=True, force=args.force)
         return

@@ -4,6 +4,7 @@ Provides high-contrast terminal tables, summary cards, and clean JSON formatting
 """
 
 import json
+import re
 import sys
 from typing import Any, Dict, List
 
@@ -266,36 +267,55 @@ def print_registration(data: Dict[str, Any], as_json: bool = False):
     print()
 
 
-def print_classes(data: Dict[str, Any], as_json: bool = False):
+def _meeting_time(value: str) -> str:
+    if not value or value in ("TBA", "-"):
+        return ""
+    return value[:5].replace(".", ":")
+
+
+def print_classes(data: Dict[str, Any], as_json: bool = False, personal: bool = False):
     if as_json:
         return print_json(data)
 
     sections = data["sections"]
-    print(f"{data['term']['name']} · {len(sections)} section(s)")
+    if not sections:
+        message = "No enrolled or waitlisted sections" if personal else "No matching sections"
+        print(f"{data['term']['name']} · {message}")
+        return
+    print(f"{data['term']['name']} · {len(sections)} {'section' if len(sections) == 1 else 'sections'}")
+    previous_course = None
     for section in sections:
-        title = f"{section['subject']} {section['catalog_nbr']} · {section['descr']}"
-        if section.get("topic"):
-            title += f" · {section['topic']}"
-        print(f"\n{title}")
-        availability = (
-            f"{section['enrl_stat_descr']} · {section['enrollment_available']} reported seats"
-            f" · waitlist {section['wait_tot']}/{section['wait_cap']}"
-        )
-        if section.get("reserve_caps"):
-            availability += " · reserved seats"
-        if section.get("combined_section") in (True, "Y"):
-            availability += " · combined section"
-        print(f"  #{section['class_nbr']} · section {section['class_section']} "
-              f"({section['component']}) · {availability}")
+        code = f"{section['subject']} {section['catalog_nbr']}"
+        title = section.get("topic") or section["descr"]
+        if (code, title) != previous_course:
+            print(f"\n{code} · {title}")
+            previous_course = (code, title)
+        if personal:
+            status = section["status"]
+            if section.get("waitlist_position"):
+                status += f" (position {section['waitlist_position']})"
+        else:
+            status = f"{section['enrl_stat_descr']} · {section['enrollment_total']}/{section['class_capacity']} filled"
+            if section["enrl_stat"] == "O":
+                status += f" · {section['enrollment_available']} open"
+            if section["wait_tot"] or section["enrl_stat"] == "W":
+                status += f" · waitlist {section['wait_tot']}/{section['wait_cap']}"
+            if section.get("reserve_caps"):
+                status += " · reserved seats"
         instructors = ", ".join(person["name"] for person in section["instructors"] if person["name"])
-        location = " · ".join(filter(None, [section["campus_descr"], section["instruction_mode_descr"]]))
-        print(f"  {location} · {instructors or 'Instructor TBA'}")
+        mode = section["instruction_mode_descr"] or "Mode TBA"
+        print(f"  {section['class_section']} {section['component']} #{section['class_nbr']} · "
+              f"{status} · {mode} · {instructors or 'Instructor TBA'}")
+        lines = []
         for meeting in section["meetings"]:
-            times = [meeting[field][:5].replace(".", ":") for field in ("start_time", "end_time")]
-            time_range = "–".join(times) if all(times) else ""
-            line = " · ".join(filter(None, [meeting["days"], time_range, meeting["facility_descr"]]))
+            start, end = (_meeting_time(meeting[field]) for field in ("start_time", "end_time"))
+            time_range = f"{start}–{end}" if start and end else start or end
+            line = " · ".join(filter(None, [" ".join(re.findall(r"[A-Z][a-z]?", meeting["days"])),
+                                            time_range, meeting["facility_descr"]]))
             if line:
-                print(f"  {line}")
+                lines.append(line)
+        for line in dict.fromkeys(lines or ["Meeting time TBA"]):
+            print(f"    {line}")
 
 
 def print_notifications(data: Dict[str, Any], as_json: bool = False, limit: int = 10):

@@ -1,6 +1,6 @@
 ---
 name: myumbc
-description: Query and automate myUMBC (my.umbc.edu). Use when the user asks to check myUMBC, view student profile, check degree progress, view cumulative GPA, inspect billing/tuition balances, audit Financial Aid and SAP status, view course registration, search the public schedule for sections and open seats, check holds and parking citations, search campus directory for people, view campus events, or authenticate via SSO.
+description: Query and automate myUMBC (my.umbc.edu). Use when the user asks to check myUMBC, view student profile, check degree progress, view cumulative GPA, inspect billing/tuition balances, audit Financial Aid and SAP status, view course registration and personal term schedules, search the public schedule for sections and open seats, check holds and parking citations, search campus directory for people, view campus events, or authenticate via SSO.
 ---
 
 # myUMBC CLI
@@ -31,6 +31,7 @@ Run `myumbc <command>` from any directory:
 | `myumbc billing` | Financials: Due Now balance, Total Balance, residency classification, payment link |
 | `myumbc finaid` | Financials: SAP status audit table (GPA & Progress %), To-Do list, counselor |
 | `myumbc registration` | Registration: Registration and Schedule Builder shortcuts. Eligibility is unknown. |
+| `myumbc schedule` | Your enrolled and waitlisted sections, with instructor, time, room, and class format |
 | `myumbc classes <query>` | Public schedule: sections, instructors, meeting times, seats, and waitlists |
 | `myumbc notifs` | Alerts: Urgent holds (parking citations, past due accounts, FAFSA) and campus posts |
 | `myumbc search "<query>"` | Directory: Search people (names, titles, departments, emails, phones, offices) |
@@ -86,6 +87,14 @@ myumbc classes "database" --career UGRD --open --json
 myumbc classes --class-number 2142 --term 2272 --json
 ```
 Use the published section status (`enrl_stat_descr`) and reported seat count (`enrollment_available`) together. Counts can include reserved or shared seats. The public schedule works without a student session and does not establish individual enrollment eligibility.
+
+### 7. Plan from the student's existing enrollment
+```bash
+myumbc schedule --terms --json
+myumbc schedule --term "Spring 2027" --json
+myumbc classes IS --term "Spring 2027" --open --json
+```
+Treat `sections[].status` of `Enrolled` as an existing class and `Waitlisted` as pending. A section can have multiple meeting times. A lecture and a discussion may be separate sections of the same course. Use public search to suggest additional sections. If neither the myUMBC nor Blackboard single sign-on state works, ask the student to sign in through `myumbc login --manual --schedule`.
 
 ## Rules
 

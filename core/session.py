@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 from datetime import datetime
 from getpass import getpass
@@ -22,6 +23,8 @@ except ImportError:
         pass
     class PlaywrightError(Exception):
         pass
+
+from core.student_schedule import IDP, IDP_KEY, ROOT as STUDENT_SCHEDULE_URL
 
 from core.config import (
     LOGIN_INDICATORS,
@@ -180,6 +183,15 @@ def _save_session(context) -> None:
         cookies = context.cookies()
         SESSION_DIR.mkdir(parents=True, exist_ok=True)
         (SESSION_DIR / "cookies.json").write_text(json.dumps(cookies, indent=2))
+        origins = context.storage_state()["origins"]
+        for origin in origins:
+            if origin["origin"] != f"https://{IDP}":
+                continue
+            for item in origin["localStorage"]:
+                if item["name"] == IDP_KEY:
+                    with tempfile.NamedTemporaryFile(mode="w", dir=SESSION_DIR, delete=False) as file:
+                        json.dump({IDP_KEY: item["value"]}, file)
+                    os.replace(file.name, SESSION_DIR / "idp_storage.json")
     except Exception as e:
         print(f"   ⚠️ Could not save session cookies: {e}")
 
@@ -318,6 +330,8 @@ def logout():
         cookie_file.unlink()
         print("   ✅ Cleared saved cookies")
 
+    (SESSION_DIR / "idp_storage.json").unlink(missing_ok=True)
+
     meta_file = SESSION_DIR / "session_metadata.json"
     if meta_file.exists():
         meta_file.unlink()
@@ -326,15 +340,15 @@ def logout():
     print("   Logout complete. Run `myumbc login` to re-authenticate.")
 
 
-def login_manual(force: bool = False):
+def login_manual(force: bool = False, schedule: bool = False):
     """Open visible browser for manual SSO login."""
-    if not force and check_session(quiet=True):
+    if not schedule and not force and check_session(quiet=True):
         print("✅ You are already logged in! (Use --force to login anyway)")
         return
 
     print("\n🚀 Opening browser for myUMBC Login...")
     print("   Please complete login and Duo 2FA in the window that appears.")
-    print("   The window will close automatically once the profile loads.\n")
+    print("   The window will close automatically after sign-in.\n")
 
     if not sync_playwright:
         print("❌ Playwright is not installed. Please run: pip install playwright && playwright install chromium")
@@ -346,16 +360,27 @@ def login_manual(force: bool = False):
         except SystemExit:
             return
 
-        page.goto(f"{MYUMBC_BASE}/profile")
-
+        target = f"{STUDENT_SCHEDULE_URL}Main" if schedule else f"{MYUMBC_BASE}/profile"
         try:
-            page.wait_for_url("**/profile**", timeout=300_000)
-            page.wait_for_timeout(3000)
+            page.goto(target)
+            page.wait_for_url(target + "**", timeout=300_000)
+            if schedule:
+                response = context.request.get(f"{STUDENT_SCHEDULE_URL}ScheduleTerms", timeout=10_000)
+                if not response.ok or "application/json" not in response.headers.get("content-type", ""):
+                    print("❌ PeopleSoft did not confirm schedule access.")
+                    return False
+                if "student_class_terms" not in response.json():
+                    print("❌ PeopleSoft did not confirm schedule access.")
+                    return False
+            else:
+                page.wait_for_timeout(3000)
             _save_session(context)
             track_session_usage("login")
             print("✅ Login successful! Session saved.")
+            return True
         except PlaywrightTimeout:
-            print("❌ Login timed out (5 minutes).")
+            print("❌ Login timed out.")
+            return False
         finally:
             context.close()
 
@@ -484,7 +509,7 @@ def login_auto(username: str = None, password: str = None, headless: bool = True
                     print("   📲 Waiting for Duo SMS passcode via macOS Messages...")
                     code = wait_for_duo_sms_passcode(start_rowid=start_rowid, timeout_seconds=45)
                     if code:
-                        print(f"   ⚡ Auto-detected SMS passcode: {code}")
+                        print("   ⚡ Auto-detected SMS passcode.")
 
                 if not code:
                     try:

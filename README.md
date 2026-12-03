@@ -19,6 +19,7 @@ Built with a sub-150ms HTTP-first fastpath, automated SSO authentication with ma
   - `myumbc billing`: Due Now balance, Total Balance, residency classification, SBS payment links.
   - `myumbc finaid`: Satisfactory Academic Progress (SAP) audit standards, To-Do list, counselor info.
   - `myumbc registration`: Registration and Schedule Builder shortcuts.
+  - `myumbc schedule`: Your enrolled and waitlisted sections by term.
   - `myumbc classes <query>`: Public class search with meeting times, seats, and waitlists.
   - `myumbc notifs`: Urgent holds, parking fines, FAFSA alerts, and campus group feeds.
   - `myumbc search <query>`: UMBC Campus Directory search for students, faculty, and staff.
@@ -62,6 +63,10 @@ myumbc billing
 # Search campus directory
 myumbc search "Ryan"
 
+# Read your current schedule and your Spring 2027 selections
+myumbc schedule
+myumbc schedule --term "Spring 2027" --json
+
 # See open Spring 2027 Information Systems sections (no student login needed)
 myumbc classes IS --term "Spring 2027" --open
 
@@ -85,6 +90,7 @@ myumbc all --json
 | `myumbc billing` | Display Due Now, Total Balance, & SBS links |
 | `myumbc finaid` | Display Financial Aid & SAP status standards |
 | `myumbc registration` | Display registration and Schedule Builder shortcuts |
+| `myumbc schedule` | View your enrolled and waitlisted sections by term |
 | `myumbc classes <query>` | Search public sections by subject, course code, or keyword |
 | `myumbc notifs` / `myumbc alerts` | Display urgent alerts & announcements (`-n LIMIT`) |
 | `myumbc search <query>` | Search campus directory for people |
